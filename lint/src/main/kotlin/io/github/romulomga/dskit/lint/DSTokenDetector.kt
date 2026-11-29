@@ -8,11 +8,18 @@ import com.android.tools.lint.detector.api.JavaContext
 import com.android.tools.lint.detector.api.Scope
 import com.android.tools.lint.detector.api.Severity
 import com.android.tools.lint.detector.api.SourceCodeScanner
+import com.intellij.psi.PsiMember
 import com.intellij.psi.PsiMethod
+import org.jetbrains.uast.UBinaryExpression
 import org.jetbrains.uast.UCallExpression
 import org.jetbrains.uast.UElement
+import org.jetbrains.uast.ULambdaExpression
 import org.jetbrains.uast.UQualifiedReferenceExpression
+import org.jetbrains.uast.UResolvable
 import org.jetbrains.uast.getContainingUFile
+import org.jetbrains.uast.getParentOfType
+import org.jetbrains.uast.skipParenthesizedExprDown
+import org.jetbrains.uast.skipParenthesizedExprUp
 
 /**
  * Um detector para as sete regras de token. Código dentro do próprio DSKit ou de um pacote `designsystem`
@@ -57,7 +64,7 @@ class DSTokenDetector :
                 reportAnimation(context, node, name, args)
             }
 
-            "CircularProgressIndicator" -> if (isMaterial(method) && args.isEmpty()) {
+            "CircularProgressIndicator" -> if (isMaterial(method) && !isDeterminate(method) && !isProvidedToDSLoadingIndicator(node)) {
                 report(
                     context,
                     PROGRESS_INDICATOR,
@@ -160,6 +167,27 @@ class DSTokenDetector :
     private fun isMaterial(method: PsiMethod): Boolean =
         method.containingClass?.qualifiedName?.startsWith("androidx.compose.material") == true
 
+    /** O indicador determinado (`progress = …`) mostra quanto já foi e não é carregamento de tela. */
+    private fun isDeterminate(method: PsiMethod): Boolean = method.parameterList.parameters.any { it.name == "progress" }
+
+    /**
+     * O indicador que o app entrega ao DSKit: `LocalDSLoadingIndicator provides { modifier, color -> … }`. Conta só o
+     * lambda mais próximo, escrito direto no `provides`; um lambda guardado num `val` ou uma função passada por nome
+     * ficam fora dele, e a regra não sabe para onde vão.
+     */
+    private fun isProvidedToDSLoadingIndicator(node: UCallExpression): Boolean {
+        val lambda = node.getParentOfType<ULambdaExpression>(true) ?: return false
+        val parent = skipParenthesizedExprUp(lambda.uastParent)
+        val local = when {
+            parent is UBinaryExpression && parent.operatorIdentifier?.name == "provides" -> parent.leftOperand
+            parent is UCallExpression && parent.methodName == "provides" -> parent.receiver
+            else -> null
+        } ?: return false
+        val resolved = (local.skipParenthesizedExprDown() as? UResolvable)?.resolve() as? PsiMember ?: return false
+        return resolved.name in LOADING_INDICATOR_LOCAL &&
+            resolved.containingClass?.qualifiedName?.startsWith("io.github.romulomga.dskit") == true
+    }
+
     private fun report(context: JavaContext, issue: Issue, node: UElement, message: String) {
         context.report(issue, node, context.getLocation(node), message)
     }
@@ -167,6 +195,8 @@ class DSTokenDetector :
     companion object {
         private val CALL_NAMES =
             setOf("Color", "padding", "spacedBy", "shadow", "tween", "spring", "CircularProgressIndicator", "TextStyle", "Text")
+
+        private val LOADING_INDICATOR_LOCAL = setOf("LocalDSLoadingIndicator", "getLocalDSLoadingIndicator")
 
         private val HEX_LITERAL = Regex("""0x[0-9A-Fa-f]{6,8}L?""")
         private val DP_LITERAL = Regex("""(?<![\w.])\d+(\.\d+)?f?\.dp\b""")
@@ -218,7 +248,8 @@ class DSTokenDetector :
         val PROGRESS_INDICATOR = issue(
             "DSProgressIndicator",
             "Indicador de progresso solto",
-            "Carregamento usa `DSLoadingState`, `DSLoadingOverlay` ou o esqueleto do DSKit."
+            "Carregamento usa `DSLoadingState`, `DSLoadingOverlay` ou o esqueleto do DSKit. Ficam de fora o indicador " +
+                "determinado (`progress = …`) e o que o app entrega direto em `LocalDSLoadingIndicator provides { … }`."
         )
         val FONT_LITERAL = issue(
             "DSFontLiteral",

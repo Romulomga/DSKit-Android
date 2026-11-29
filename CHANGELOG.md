@@ -6,6 +6,19 @@ quebra vem descrita aqui com o código de migração.
 
 ## [Não lançado]
 
+## [0.1.19] - 2026-11-29
+
+### Corrigido
+
+- Regra de lint `DSProgressIndicator`: passa a pegar todo `CircularProgressIndicator` indeterminado do Material fora
+  do DSKit, com ou sem argumentos. Antes só pegava o sem argumentos, e um `CircularProgressIndicator(modifier = …)` ou
+  `(color = …)` solto numa tela passava sem aviso (achado na paridade da decisão 55 do reference-app). Ficam livres o
+  determinado (a sobrecarga com `progress`, nomeado ou posicional) e o indicador que o app entrega direto em
+  `LocalDSLoadingIndicator provides { modifier, color -> … }`. Um lambda guardado num `val` antes do `provides`, ou
+  uma função passada por nome, continua dando aviso: escreva o lambda no `provides` ou ponha o indicador no pacote
+  `designsystem` do app. Um app com indicador solto com argumentos passa a ver o aviso no `lintDebug`. O DSKit iOS não
+  muda: lá a regra é o `ds_progress_view` do SwiftLint de cada app, que já pega o `ProgressView` com e sem legenda.
+
 ## [0.1.18] - 2026-11-25
 
 ### Corrigido

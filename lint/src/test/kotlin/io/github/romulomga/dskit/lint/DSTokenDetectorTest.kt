@@ -41,10 +41,86 @@ class DSTokenDetectorTest : LintDetectorTest() {
         kotlin(
             """
             package androidx.compose.material3
-            fun CircularProgressIndicator() {}
+            import androidx.compose.ui.Modifier
+            import androidx.compose.ui.graphics.Color
+            fun CircularProgressIndicator(modifier: Modifier = Modifier, color: Color = Color(0UL)) {}
+            fun CircularProgressIndicator(progress: () -> Float, modifier: Modifier = Modifier) {}
+            """
+        ).indented(),
+        kotlin(
+            """
+            package androidx.compose.runtime
+            class ProvidedValue<T>
+            class ProvidableCompositionLocal<T> { infix fun provides(value: T): ProvidedValue<T> = ProvidedValue() }
+            fun CompositionLocalProvider(vararg values: ProvidedValue<*>, content: () -> Unit) {}
+            """
+        ).indented(),
+        kotlin(
+            """
+            package io.github.romulomga.dskit
+            import androidx.compose.runtime.ProvidableCompositionLocal
+            import androidx.compose.ui.Modifier
+            import androidx.compose.ui.graphics.Color
+            val LocalDSLoadingIndicator = ProvidableCompositionLocal<((Modifier, Color) -> Unit)?>()
             """
         ).indented()
     )
+
+    private fun progressScreen(body: String): TestFile = kotlin(
+        """
+        package com.example.feature
+        import androidx.compose.material3.CircularProgressIndicator
+        import androidx.compose.runtime.CompositionLocalProvider
+        import androidx.compose.ui.Modifier
+        import androidx.compose.ui.graphics.Color
+        import io.github.romulomga.dskit.LocalDSLoadingIndicator
+
+        fun screen(accent: Color) {
+        $body
+        }
+        """
+    ).indented()
+
+    private fun lintProgress(body: String) =
+        lint().files(*stubs, progressScreen(body)).allowMissingSdk().skipTestModes(*TextMatchingModes).run()
+
+    fun testIndeterminateIndicatorWithModifierIsReported() {
+        lintProgress("    CircularProgressIndicator(modifier = Modifier)")
+            .expectContains("Indicador solto: use DSLoadingState, DSLoadingOverlay ou Modifier.dsSkeleton.")
+            .expectWarningCount(1)
+    }
+
+    fun testIndeterminateIndicatorWithColorIsReported() {
+        lintProgress("    CircularProgressIndicator(color = accent)").expectWarningCount(1)
+    }
+
+    fun testIndeterminateIndicatorWithoutArgumentsIsReported() {
+        lintProgress("    CircularProgressIndicator()").expectWarningCount(1)
+    }
+
+    fun testDeterminateIndicatorIsAllowed() {
+        lintProgress("    CircularProgressIndicator(progress = { 0.5f })").expectClean()
+    }
+
+    fun testIndicatorProvidedToDSLoadingIndicatorIsAllowed() {
+        lintProgress(
+            """
+            |    CompositionLocalProvider(
+            |        LocalDSLoadingIndicator provides { modifier, _ -> CircularProgressIndicator(modifier = modifier, color = accent) }
+            |    ) {}
+            """.trimMargin()
+        ).expectClean()
+    }
+
+    /** Guardado num `val`, o lambda sai do `provides` e a regra não sabe para onde ele vai: continua erro. */
+    fun testIndicatorStoredBeforeProvidesIsReported() {
+        lintProgress(
+            """
+            |    val indicator: (Modifier, Color) -> Unit = { modifier, _ -> CircularProgressIndicator(modifier = modifier) }
+            |    CompositionLocalProvider(LocalDSLoadingIndicator provides indicator) {}
+            """.trimMargin()
+        ).expectWarningCount(1)
+    }
 
     fun testLiteralsOutsideTheDesignSystemAreReported() {
         lint().files(
