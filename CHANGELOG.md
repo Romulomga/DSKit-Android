@@ -6,6 +6,16 @@ quebra vem descrita aqui com o código de migração.
 
 ## [Não lançado]
 
+## [0.1.21] - 2026-12-03
+
+### Adicionado
+
+- `LocalDSTopAppBarStyle`: o estilo das barras do app inteiro, ligado uma vez no tema
+  (`CompositionLocalProvider(LocalDSTopAppBarStyle provides DSTopAppBarStyle.CenterAligned)`), no molde do
+  `LocalDSTopAppBarBrandColors`. Todo `DSScreen` sem `topBarStyle` e todo `DSTopAppBar` sem `style` passam a usá-lo; o
+  estilo passado pela tela continua vencendo. Sem nada ligado, `Small`: nenhum app muda. Para o Homer, que centraliza
+  o título como o iOS (QA, 03/12). O DSKit iOS não muda: lá o título já é centralizado.
+
 ## [0.1.20] - 2026-12-03
 
 ### Mudado

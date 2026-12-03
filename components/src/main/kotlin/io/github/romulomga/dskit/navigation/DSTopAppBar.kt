@@ -48,6 +48,14 @@ public data class DSTopAppBarBrandColors(val container: Color, val content: Colo
 /** As [DSTopAppBarBrandColors] do app, ou `null` (o padrão): a barra com a cor da tela. */
 public val LocalDSTopAppBarBrandColors: ProvidableCompositionLocal<DSTopAppBarBrandColors?> = staticCompositionLocalOf { null }
 
+/**
+ * O estilo das barras do app inteiro quando a tela não pede um: o app liga uma vez no tema,
+ * `CompositionLocalProvider(LocalDSTopAppBarStyle provides DSTopAppBarStyle.CenterAligned)`, e todo [DSScreen] e
+ * [DSTopAppBar] sem `topBarStyle`/`style` passa a usá-lo (o Homer centraliza o título, como o iOS). Sem nada ligado,
+ * [DSTopAppBarStyle.Small], o padrão do Material. Um estilo passado pela tela sempre vence.
+ */
+public val LocalDSTopAppBarStyle: ProvidableCompositionLocal<DSTopAppBarStyle> = staticCompositionLocalOf { DSTopAppBarStyle.Small }
+
 /** Os quatro tamanhos de barra superior do Material 3. */
 public enum class DSTopAppBarStyle {
     /** Título pequeno alinhado ao início: o padrão das telas de detalhe e formulário. */
@@ -81,7 +89,7 @@ public enum class DSTopAppBarStyle {
 public fun DSTopAppBar(
     title: String,
     modifier: Modifier = Modifier,
-    style: DSTopAppBarStyle = DSTopAppBarStyle.Small,
+    style: DSTopAppBarStyle = LocalDSTopAppBarStyle.current,
     onBack: (() -> Unit)? = null,
     navigationIcon: (@Composable () -> Unit)? = null,
     // Antes das `actions`, que ficam por último: o bloco no fim da chamada continua sendo as ações.

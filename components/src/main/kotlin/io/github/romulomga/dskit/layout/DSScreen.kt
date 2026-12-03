@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
  * ```
  *
  * @param title título da barra superior; sem título, sem [onBack] e sem [navigationIcon], a tela não tem barra.
- * @param topBarStyle o tamanho da barra; `Medium` e `Large` encolhem ao rolar.
+ * @param topBarStyle o tamanho da barra; `Medium` e `Large` encolhem ao rolar. Sem ele, o [LocalDSTopAppBarStyle] do app.
  * @param onBack mostra a seta de voltar.
  * @param navigationIcon o que fica no lugar da seta numa tela sem [onBack]: a marca do app na tela de topo de uma aba.
  * @param actions botões à direita da barra.
@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.dp
 public fun DSScreen(
     modifier: Modifier = Modifier,
     title: String? = null,
-    topBarStyle: DSTopAppBarStyle = DSTopAppBarStyle.Small,
+    topBarStyle: DSTopAppBarStyle = LocalDSTopAppBarStyle.current,
     onBack: (() -> Unit)? = null,
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},

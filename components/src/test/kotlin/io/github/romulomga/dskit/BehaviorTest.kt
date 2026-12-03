@@ -2,6 +2,7 @@ package io.github.romulomga.dskit
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
@@ -82,6 +83,31 @@ class BehaviorTest {
 
         composeRule.onNodeWithText("Password")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentType, ContentType.Password))
+    }
+
+    @Test
+    fun theAppTopBarStyleCentersTheScreenTitleAndAnExplicitStyleStillWins() {
+        var rootWidth = 0
+
+        composeRule.setContent {
+            DSTheme {
+                CompositionLocalProvider(LocalDSTopAppBarStyle provides DSTopAppBarStyle.CenterAligned) {
+                    Column(Modifier.onSizeChanged { rootWidth = it.width }) {
+                        Box(Modifier.height(200.dp)) { DSScreen(title = "Centered", onBack = {}) {} }
+
+                        Box(Modifier.height(200.dp)) {
+                            DSScreen(title = "Start", topBarStyle = DSTopAppBarStyle.Small, onBack = {}) {}
+                        }
+                    }
+                }
+            }
+        }
+
+        val centered = composeRule.onNodeWithText("Centered").fetchSemanticsNode().boundsInRoot
+        val start = composeRule.onNodeWithText("Start").fetchSemanticsNode().boundsInRoot
+
+        assertEquals(rootWidth / 2f, centered.center.x, 2f)
+        assertTrue("the explicit Small title starts left of the middle", start.right < rootWidth / 2f)
     }
 
     @Test
