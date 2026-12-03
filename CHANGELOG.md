@@ -6,6 +6,18 @@ quebra vem descrita aqui com o código de migração.
 
 ## [Não lançado]
 
+## [0.1.20] - 2026-12-03
+
+### Mudado
+
+- `DSTypography.create(fontFamily)` (e o `DSTheme(fontFamily = …)`): com a fonte da marca, os estilos saem sem o
+  espaço entre letras do Material (`letterSpacing = 0.sp`). O espaço do Material (até 0,5 sp no `bodyLarge` e nos
+  `label*`) é calibrado para a Roboto; numa fonte mais larga, como a Raleway do Homer, deixava cada palavra uns 6 %
+  mais larga que no iOS, onde a fonte da marca não leva espaço extra, e cartões e botões cresciam além do necessário
+  (QA do Homer, Galaxy A56, 03/12). Tamanhos, pesos e entrelinhas continuam os do Material, e sem `fontFamily` (a
+  Roboto) nada muda. Um app com fonte própria vê o texto um pouco mais estreito: grave as capturas de novo ao subir.
+  O DSKit iOS não muda: lá a fonte da marca já não tem espaço extra.
+
 ## [0.1.19] - 2026-11-29
 
 ### Corrigido

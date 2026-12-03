@@ -5,6 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,6 +27,21 @@ class DSTokensTest {
         assertEquals(base.bodyMedium.lineHeight, branded.bodyMedium.lineHeight)
         assertEquals(FontFamily.Serif, branded.labelSmall.fontFamily)
         assertEquals(base, DSTypography.create(null))
+    }
+
+    @Test
+    fun aBrandFontCarriesNoMaterialLetterSpacing() {
+        val branded = DSTypography.create(FontFamily.Serif)
+        val styles = listOf(
+            branded.displayLarge, branded.displayMedium, branded.displaySmall,
+            branded.headlineLarge, branded.headlineMedium, branded.headlineSmall,
+            branded.titleLarge, branded.titleMedium, branded.titleSmall,
+            branded.bodyLarge, branded.bodyMedium, branded.bodySmall,
+            branded.labelLarge, branded.labelMedium, branded.labelSmall
+        )
+
+        assertEquals(List(styles.size) { 0.sp }, styles.map { it.letterSpacing })
+        assertEquals(Typography().bodyLarge.letterSpacing, DSTypography.create(null).bodyLarge.letterSpacing)
     }
 
     @Test
