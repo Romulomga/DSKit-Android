@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -36,8 +37,9 @@ public data class DSOption<T>(val value: T, val label: String)
  * [DSSegmentedButton]; para muitas, uma tela de busca.
  *
  * @param selection o valor escolhido, ou `null` enquanto nada foi escolhido.
+ * @param labelStyle o rótulo dentro do campo (o Material) ou fora, em cima; por padrão o do app
+ * ([LocalDSTextFieldLabelStyle]), como o [DSTextField].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun <T> DSDropdownField(
     selection: T?,
@@ -47,7 +49,30 @@ public fun <T> DSDropdownField(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     errorText: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    labelStyle: DSTextFieldLabelStyle = LocalDSTextFieldLabelStyle.current
+) {
+    if (labelStyle == DSTextFieldLabelStyle.Above) {
+        LabelAbove(label, modifier) {
+            DSDropdownInput(selection, onSelectionChange, options, label, labelAbove = true, Modifier, supportingText, errorText, enabled)
+        }
+    } else {
+        DSDropdownInput(selection, onSelectionChange, options, label, labelAbove = false, modifier, supportingText, errorText, enabled)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T> DSDropdownInput(
+    selection: T?,
+    onSelectionChange: (T) -> Unit,
+    options: List<DSOption<T>>,
+    label: String,
+    labelAbove: Boolean,
+    modifier: Modifier,
+    supportingText: String?,
+    errorText: String?,
+    enabled: Boolean
 ) {
     val haptics = rememberDSHaptics()
     var expanded by remember { mutableStateOf(false) }
@@ -66,13 +91,21 @@ public fun <T> DSDropdownField(
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
+                .then(if (labelAbove) Modifier.semantics { contentDescription = label } else Modifier)
                 .then(if (errorText != null) Modifier.semantics { error(errorText) } else Modifier),
             enabled = enabled,
             readOnly = true,
             singleLine = true,
-            // Flutuando (com escolha ou foco), o rótulo fica numa linha, como no `DSTextField`; em repouso, quebra.
-            label = {
-                Text(label, maxLines = if (focused || selectedLabel.isNotEmpty()) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
+            // Flutuando (com escolha ou foco), o rótulo fica numa linha, como no `DSTextField`; em repouso, quebra. Em
+            // cima do campo, o título é do [LabelAbove].
+            label = if (labelAbove) {
+                null
+            } else {
+                {
+                    val lines = if (focused || selectedLabel.isNotEmpty()) 1 else Int.MAX_VALUE
+
+                    Text(label, maxLines = lines, overflow = TextOverflow.Ellipsis)
+                }
             },
             interactionSource = interactionSource,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },

@@ -6,6 +6,18 @@ quebra vem descrita aqui com o código de migração.
 
 ## [Não lançado]
 
+## [0.1.22] - 2026-12-04
+
+### Adicionado
+
+- `LocalDSTextFieldLabelStyle` e `DSTextFieldLabelStyle` (`Floating`, `Above`): onde fica o rótulo do `DSTextField` e
+  do `DSDropdownField`, para o app inteiro, no molde do `LocalDSTopAppBarStyle`. `Above` é o título fora, em cima do
+  campo, como o `DSTextField(title:)` do iOS; o campo leva o rótulo como descrição do TalkBack. O `modifier` de quem
+  chama fica no nó do conjunto: o `weight` de uma linha, a altura mínima (o que sobra vai para o campo), o
+  `focusRequester` e o `onFocusChanged` continuam valendo. O campo que passa `labelStyle` vence (uma busca fica
+  `Floating`). Sem nada ligado, `Floating`: nenhum app muda. Para o Homer (dono, 04/12). O DSKit iOS não muda: lá o
+  título já fica fora.
+
 ## [0.1.21] - 2026-12-03
 
 ### Adicionado

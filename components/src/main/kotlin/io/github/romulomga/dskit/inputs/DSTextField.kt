@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +54,8 @@ import io.github.romulomga.dskit.components.R
  * @param visualTransformation como o texto aparece, sem mudar o [value]: a máscara de um telefone ou documento
  * enquanto se digita. O estado guarda só o que importa (os dígitos) e o cursor fica onde a pessoa está. Ignorado
  * com [password] escondido.
+ * @param labelStyle o rótulo dentro do campo, subindo para a borda (o Material), ou fora, em cima; por padrão o do
+ * app ([LocalDSTextFieldLabelStyle]).
  */
 @Composable
 public fun DSTextField(
@@ -75,7 +78,52 @@ public fun DSTextField(
     contentType: ContentType? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     leadingContent: (@Composable () -> Unit)? = null,
-    trailingContent: (@Composable () -> Unit)? = null
+    trailingContent: (@Composable () -> Unit)? = null,
+    labelStyle: DSTextFieldLabelStyle = LocalDSTextFieldLabelStyle.current
+) {
+    val above = labelStyle == DSTextFieldLabelStyle.Above
+
+    if (above) {
+        LabelAbove(label, modifier) {
+            DSTextFieldInput(
+                value, onValueChange, label, above, Modifier.semantics { contentDescription = label }, placeholder,
+                supportingText, errorText, leadingIcon, password, clearable, enabled, readOnly, singleLine, maxLines,
+                keyboardOptions, keyboardActions, contentType, visualTransformation, leadingContent, trailingContent
+            )
+        }
+    } else {
+        DSTextFieldInput(
+            value, onValueChange, label, above, modifier, placeholder, supportingText, errorText, leadingIcon, password,
+            clearable, enabled, readOnly, singleLine, maxLines, keyboardOptions, keyboardActions, contentType,
+            visualTransformation, leadingContent, trailingContent
+        )
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun DSTextFieldInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    labelAbove: Boolean,
+    modifier: Modifier,
+    placeholder: String?,
+    supportingText: String?,
+    errorText: String?,
+    leadingIcon: ImageVector?,
+    password: Boolean,
+    clearable: Boolean,
+    enabled: Boolean,
+    readOnly: Boolean,
+    singleLine: Boolean,
+    maxLines: Int,
+    keyboardOptions: KeyboardOptions,
+    keyboardActions: KeyboardActions,
+    contentType: ContentType?,
+    visualTransformation: VisualTransformation,
+    leadingContent: (@Composable () -> Unit)?,
+    trailingContent: (@Composable () -> Unit)?
 ) {
     var revealed by rememberSaveable { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -93,8 +141,13 @@ public fun DSTextField(
         enabled = enabled,
         readOnly = readOnly,
         // Flutuando sobre o contorno (com texto ou foco), o rótulo fica numa linha: duas, com a fonte grande, passavam por
-        // cima da borda. Em repouso, dentro do campo, quebra como antes. O TalkBack lê o texto inteiro.
-        label = { Text(label, maxLines = if (focused || value.isNotEmpty()) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis) },
+        // cima da borda. Em repouso, dentro do campo, quebra como antes. O TalkBack lê o texto inteiro. Em cima do campo,
+        // o título é do [LabelAbove].
+        label = if (labelAbove) {
+            null
+        } else {
+            { Text(label, maxLines = if (focused || value.isNotEmpty()) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis) }
+        },
         interactionSource = interactionSource,
         placeholder = placeholder?.let { { Text(it) } },
         leadingIcon = leadingContent ?: leadingIcon?.let { { Icon(it, contentDescription = null) } },
