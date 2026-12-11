@@ -6,6 +6,18 @@ quebra vem descrita aqui com o código de migração.
 
 ## [Não lançado]
 
+## [0.1.23] - 2026-12-11
+
+### Mudado
+
+- A dica do campo vazio, o `placeholder` e o rótulo em repouso (dentro do campo, sem foco) do `DSTextField`, do
+  `DSNumberField`/`DSDecimalField` e do `DSAutocompleteField`, fica numa linha com "…" até a fonte a 150 %, e o campo
+  mantém a altura dos outros inputs; a partir de 150 % ela quebra linha, como antes. Uma dica longa ao lado do ícone
+  crescia o campo em duas a quatro linhas na fonte normal. O TalkBack lê o texto inteiro. Igual ao DSKit iOS 1.0.53.
+  Para o Homer (dono, 11/12). Antes, o rótulo em repouso quebrava em qualquer fonte.
+- O `DSAlertDialog` (botões empilhados) e o `DSEmptyState` (layout grande) usam a mesma escala de fonte grande, 150 %,
+  agora numa constante só (`DSFontScale.Large`, interna). Nenhum dos dois muda.
+
 ## [0.1.22] - 2026-12-04
 
 ### Adicionado

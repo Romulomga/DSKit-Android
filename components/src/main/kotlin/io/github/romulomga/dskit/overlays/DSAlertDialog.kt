@@ -48,7 +48,7 @@ public fun DSAlertDialog(
     emphasizeConfirm: Boolean = false
 ) {
     val haptics = rememberDSHaptics()
-    val stacked = emphasizeConfirm || LocalDensity.current.fontScale >= StackedFontScale
+    val stacked = emphasizeConfirm || LocalDensity.current.fontScale >= DSFontScale.Large
     val confirm: () -> Unit = {
         if (destructive) haptics.warning()
         onConfirm()
@@ -80,9 +80,6 @@ public fun DSAlertDialog(
         text = message?.let { { Text(it, modifier = Modifier.verticalScroll(rememberScrollState())) } }
     )
 }
-
-/** A partir desta escala de fonte os botões do diálogo empilham. */
-private const val StackedFontScale = 1.5f
 
 @DSPreviews
 @Composable

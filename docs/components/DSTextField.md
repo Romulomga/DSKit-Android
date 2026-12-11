@@ -88,11 +88,16 @@ só. Cada seletor precisa de alvo de 48 dp e de uma descrição que diga o que e
 - Com `errorText`, o campo ganha a semântica `error(errorText)` e o TalkBack anuncia o erro.
 - O olho da senha tem a descrição "Mostrar senha" / "Ocultar senha"; o botão de limpar, "Limpar". Os dois são `IconButton` com alvo de 48 dp.
 - `leadingIcon` e o ícone de erro são decorativos.
+- A dica do campo vazio (o `placeholder` e o rótulo em repouso) fica numa linha, com "…", até a fonte a 150 %, e o
+  campo mantém a altura dos outros; a partir de 150 % ela quebra linha, porque cortar esconderia quase tudo. O TalkBack
+  lê o texto inteiro.
 
 ## Screenshots
 
 `inputs_text_field`:
 
 ![](../../components/screenshots/inputs_text_field_light.png)
+
+![](../../components/screenshots/inputs_text_field_hints_light.png) ![](../../components/screenshots/inputs_text_field_hints_font200.png)
 
 Também existem `inputs_text_field_dark`, `_font200`, `_rtl` e `_highcontrast`.

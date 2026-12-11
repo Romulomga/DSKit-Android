@@ -141,15 +141,15 @@ private fun DSTextFieldInput(
         enabled = enabled,
         readOnly = readOnly,
         // Flutuando sobre o contorno (com texto ou foco), o rótulo fica numa linha: duas, com a fonte grande, passavam por
-        // cima da borda. Em repouso, dentro do campo, quebra como antes. O TalkBack lê o texto inteiro. Em cima do campo,
-        // o título é do [LabelAbove].
+        // cima da borda. Em repouso, dentro do campo, é dica como o placeholder ([fieldHintMaxLines]). O TalkBack lê o
+        // texto inteiro. Em cima do campo, o título é do [LabelAbove].
         label = if (labelAbove) {
             null
         } else {
-            { Text(label, maxLines = if (focused || value.isNotEmpty()) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis) }
+            { Text(label, maxLines = if (focused || value.isNotEmpty()) 1 else fieldHintMaxLines(), overflow = TextOverflow.Ellipsis) }
         },
         interactionSource = interactionSource,
-        placeholder = placeholder?.let { { Text(it) } },
+        placeholder = placeholder?.let { { DSFieldPlaceholder(it) } },
         leadingIcon = leadingContent ?: leadingIcon?.let { { Icon(it, contentDescription = null) } },
         trailingIcon = when {
             password -> {
@@ -209,6 +209,32 @@ private fun DSTextFieldPreview() {
                 onValueChange = {},
                 label = "Phone",
                 leadingContent = { DSTextButton("+55", onClick = {}) }
+            )
+        }
+    }
+}
+
+/** A dica longa (rótulo em repouso e placeholder): uma linha com "…" na fonte padrão, livre na fonte grande. */
+@DSPreviews
+@Composable
+private fun DSTextFieldHintsPreview() {
+    DSPreviewContainer("Text field hints") {
+        Column(verticalArrangement = Arrangement.spacedBy(DSSpacing.sm)) {
+            DSTextField(
+                value = "",
+                onValueChange = {},
+                label = "Type the name of the neighborhood, city or condominium",
+                leadingIcon = DSIcons.Search,
+                clearable = true
+            )
+
+            DSTextField(
+                value = "",
+                onValueChange = {},
+                label = "Search",
+                placeholder = "Type the code, the description or the address of the listing",
+                leadingIcon = DSIcons.Search,
+                labelStyle = DSTextFieldLabelStyle.Above
             )
         }
     }

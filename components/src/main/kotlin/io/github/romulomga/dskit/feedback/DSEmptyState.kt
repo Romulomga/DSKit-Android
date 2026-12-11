@@ -66,7 +66,7 @@ public fun DSEmptyState(
     actionText: String? = null,
     onAction: (() -> Unit)? = null
 ) {
-    val large = LocalDensity.current.fontScale >= LargeFontScale
+    val large = LocalDensity.current.fontScale >= DSFontScale.Large
 
     DSStateLayout(
         artwork = {
@@ -154,7 +154,6 @@ internal fun DSStateLayout(
 private val StateMaxWidth = 360.dp
 private val IllustrationHeight = 120.dp
 private val CompactIllustrationHeight = 80.dp
-private const val LargeFontScale = 1.5f
 
 @DSPreviews
 @Composable

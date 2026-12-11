@@ -1,5 +1,7 @@
 package io.github.romulomga.dskit
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Campo com sugestões enquanto digita, o "exposed dropdown menu" editável do Material: bairro, cidade,
@@ -46,6 +49,8 @@ public fun <T> DSAutocompleteField(
 ) {
     val haptics = rememberDSHaptics()
     var expanded by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
 
     ExposedDropdownMenuBox(
         expanded = expanded && suggestions.isNotEmpty(),
@@ -64,8 +69,14 @@ public fun <T> DSAutocompleteField(
                 .then(if (errorText != null) Modifier.semantics { error(errorText) } else Modifier),
             enabled = enabled,
             singleLine = true,
-            label = { Text(label) },
-            placeholder = placeholder?.let { { Text(it) } },
+            // Como no [DSTextField]: flutuando, uma linha; em repouso, dica como o placeholder ([fieldHintMaxLines]).
+            label = {
+                val lines = if (focused || query.isNotEmpty()) 1 else fieldHintMaxLines()
+
+                Text(label, maxLines = lines, overflow = TextOverflow.Ellipsis)
+            },
+            interactionSource = interactionSource,
+            placeholder = placeholder?.let { { DSFieldPlaceholder(it) } },
             leadingIcon = leadingIcon?.let { { Icon(it, contentDescription = null) } },
             supportingText = (errorText ?: supportingText)?.let { { Text(it) } },
             isError = errorText != null,

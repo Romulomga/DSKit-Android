@@ -34,6 +34,29 @@ class InputsScreenshotTest : ScreenshotTestBase() {
         }
     }
 
+    /** A dica longa: uma linha com "…" na fonte padrão, quebrando a 200 %. */
+    @Test
+    fun textFieldHints() = captureDSComponent("inputs_text_field_hints") {
+        Column(verticalArrangement = Arrangement.spacedBy(DSSpacing.sm)) {
+            DSTextField(
+                value = "",
+                onValueChange = {},
+                label = "Type the name of the neighborhood, city or condominium",
+                leadingIcon = DSIcons.Search,
+                clearable = true
+            )
+
+            DSTextField(
+                value = "",
+                onValueChange = {},
+                label = "Search",
+                placeholder = "Type the code, the description or the address of the listing",
+                leadingIcon = DSIcons.Search,
+                labelStyle = DSTextFieldLabelStyle.Above
+            )
+        }
+    }
+
     @Test
     fun numberField() = captureDSComponent("inputs_number_field") {
         Row(horizontalArrangement = Arrangement.spacedBy(DSSpacing.md)) {

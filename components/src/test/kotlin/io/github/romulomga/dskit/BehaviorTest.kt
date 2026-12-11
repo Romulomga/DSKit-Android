@@ -401,29 +401,45 @@ class BehaviorTest {
         assertEquals(1f..1.9999999f, keepDistance(1f..1.9999999f, previous = 1f..3f, minimum = 1f))
     }
 
-    /** Em repouso, dentro do campo vazio, o rótulo longo continua quebrando: o limite de uma linha é só ao flutuar. */
+    /**
+     * Em repouso, dentro do campo vazio, o rótulo longo é dica como o placeholder: uma linha com "…" na fonte padrão, e
+     * quebra só a partir de [DSFontScale.Large] (dono, 11/12; antes quebrava sempre).
+     */
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun aRestingFieldLabelStillWraps() {
-        val label = "Registration number of the responsible broker"
+    fun aRestingFieldLabelWrapsOnlyAtLargeFont() {
+        val defaultLabel = "Registration number of the responsible broker"
+        val largeLabel = "Registration number of the broker in charge"
 
         composeRule.setContent {
+            val density = LocalDensity.current
+
             DSTheme {
                 Column(Modifier.width(200.dp)) {
-                    DSTextField(value = "", onValueChange = {}, label = label)
+                    DSTextField(value = "", onValueChange = {}, label = defaultLabel)
+
+                    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                        DSTextField(value = "", onValueChange = {}, label = largeLabel)
+                    }
                 }
             }
         }
 
-        val layouts = mutableListOf<TextLayoutResult>()
-        val labelNode = SemanticsMatcher.expectValue(SemanticsProperties.Text, listOf(AnnotatedString(label))) and
-            !SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
+        fun layoutOf(label: String): TextLayoutResult {
+            val layouts = mutableListOf<TextLayoutResult>()
+            val labelNode = SemanticsMatcher.expectValue(SemanticsProperties.Text, listOf(AnnotatedString(label))) and
+                !SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
 
-        composeRule.onNode(labelNode, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            composeRule.onNode(labelNode, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
 
-        assertTrue(layouts.single().lineCount >= 2)
-        assertTrue(!layouts.single().hasVisualOverflow)
+            return layouts.single()
+        }
+
+        assertEquals(1, layoutOf(defaultLabel).lineCount)
+        assertTrue(layoutOf(defaultLabel).hasVisualOverflow)
+        assertTrue(layoutOf(largeLabel).lineCount >= 2)
+        assertTrue(!layoutOf(largeLabel).hasVisualOverflow)
     }
 
     // A fonte a 200 % quebrava o rótulo flutuante em duas linhas, por cima da borda do contorno. O texto só tem largura

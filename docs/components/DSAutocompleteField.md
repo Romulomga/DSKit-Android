@@ -33,7 +33,7 @@ DSAutocompleteField(
 | `onSuggestionSelect` | `(DSOption<T>) -> Unit` | obrigatório | Chamado com a sugestão tocada. |
 | `label` | `String` | obrigatório | Rótulo do campo. |
 | `modifier` | `Modifier` | `Modifier` | Modificador do campo. |
-| `placeholder` | `String?` | `null` | Dica dentro do campo vazio. |
+| `placeholder` | `String?` | `null` | Dica dentro do campo vazio: uma linha com "…" até a fonte a 150 %, como no [`DSTextField`](DSTextField.md). |
 | `supportingText` | `String?` | `null` | Linha de apoio. Some quando há erro. |
 | `errorText` | `String?` | `null` | Mensagem de erro. Não nula, o campo fica em estado de erro. |
 | `leadingIcon` | `ImageVector?` | `null` | Ícone decorativo no início. |
