@@ -47,6 +47,7 @@ DSTextField(
 | `leadingIcon` | `ImageVector?` | `null` | Ícone decorativo no início (busca, e-mail). |
 | `password` | `Boolean` | `false` | Esconde o texto e mostra o olho para alternar. Com `keyboardOptions` padrão, usa `KeyboardType.Password`. |
 | `clearable` | `Boolean` | `false` | Mostra o botão de limpar enquanto há texto. |
+| `onClear` | `(() -> Unit)?` | `null` | Chamado depois de o botão de limpar esvaziar o texto, e só nele: apagar digitando não chama. |
 | `enabled` | `Boolean` | `true` | Habilita ou desabilita o campo. |
 | `readOnly` | `Boolean` | `false` | Mostra o valor sem deixar editar. |
 | `singleLine` | `Boolean` | `true` | `false` para textos longos, que crescem até `maxLines`. |

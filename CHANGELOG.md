@@ -6,6 +6,14 @@ quebra vem descrita aqui com o código de migração.
 
 ## [Não lançado]
 
+## [0.1.24] - 2026-12-11
+
+### Adicionado
+
+- `onClear` no `DSTextField`: chamado depois de o botão de limpar esvaziar o texto, e só nele (apagar digitando não
+  chama). Antes, o "x" só fazia `onValueChange("")`, e a tela não distinguia o toque de quem apagou à mão. Nulo por
+  padrão: nenhum app muda. Igual ao `onClear` do DSKit iOS 1.0.54. Para o `clean_search` do Homer (dono, 11/12).
+
 ## [0.1.23] - 2026-12-11
 
 ### Mudado

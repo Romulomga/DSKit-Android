@@ -47,6 +47,8 @@ import io.github.romulomga.dskit.components.R
  * @param password esconde o texto e mostra o olho para alternar. Força o teclado de senha (sem sugestão nem
  * aprendizado, mesmo com [keyboardOptions] próprio) e avisa o autofill que o campo é senha.
  * @param clearable mostra o botão de limpar enquanto há texto.
+ * @param onClear chamado depois de o botão de limpar esvaziar o texto, e só nele: apagar digitando não chama. Para a
+ * tela que distingue o "x" de quem apagou à mão (um evento de "limpar a busca"). Igual ao DSKit iOS 1.0.54.
  * @param singleLine `false` para textos longos, que crescem até [maxLines].
  * @param contentType o que o campo guarda, para o autofill do sistema e os gerenciadores de senha
  * (`ContentType.EmailAddress`, `ContentType.Username`, `ContentType.NewPassword`…). Com [password] e sem
@@ -69,6 +71,7 @@ public fun DSTextField(
     leadingIcon: ImageVector? = null,
     password: Boolean = false,
     clearable: Boolean = false,
+    onClear: (() -> Unit)? = null,
     enabled: Boolean = true,
     readOnly: Boolean = false,
     singleLine: Boolean = true,
@@ -87,14 +90,14 @@ public fun DSTextField(
         LabelAbove(label, modifier) {
             DSTextFieldInput(
                 value, onValueChange, label, above, Modifier.semantics { contentDescription = label }, placeholder,
-                supportingText, errorText, leadingIcon, password, clearable, enabled, readOnly, singleLine, maxLines,
+                supportingText, errorText, leadingIcon, password, clearable, onClear, enabled, readOnly, singleLine, maxLines,
                 keyboardOptions, keyboardActions, contentType, visualTransformation, leadingContent, trailingContent
             )
         }
     } else {
         DSTextFieldInput(
             value, onValueChange, label, above, modifier, placeholder, supportingText, errorText, leadingIcon, password,
-            clearable, enabled, readOnly, singleLine, maxLines, keyboardOptions, keyboardActions, contentType,
+            clearable, onClear, enabled, readOnly, singleLine, maxLines, keyboardOptions, keyboardActions, contentType,
             visualTransformation, leadingContent, trailingContent
         )
     }
@@ -114,6 +117,7 @@ private fun DSTextFieldInput(
     leadingIcon: ImageVector?,
     password: Boolean,
     clearable: Boolean,
+    onClear: (() -> Unit)?,
     enabled: Boolean,
     readOnly: Boolean,
     singleLine: Boolean,
@@ -165,7 +169,12 @@ private fun DSTextFieldInput(
 
             clearable && value.isNotEmpty() && enabled && !readOnly -> {
                 {
-                    IconButton(onClick = { onValueChange("") }) {
+                    IconButton(
+                        onClick = {
+                            onValueChange("")
+                            onClear?.invoke()
+                        }
+                    ) {
                         Icon(DSIcons.Cancel, contentDescription = stringResource(R.string.dskit_clear))
                     }
                 }
