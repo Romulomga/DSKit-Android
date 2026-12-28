@@ -1,6 +1,9 @@
 package io.github.romulomga.dskit
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -11,6 +14,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,8 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
 
 /**
  * Um destino da navegação principal do app (uma aba).
@@ -46,6 +56,9 @@ public data class DSNavigationItem<T>(
  * lateral em tablet e dobrável aberto, escolhida pelo tamanho da janela. O conteúdo é a tela da aba (um
  * [DSScreen]), que já recebe os insets descontados da barra.
  *
+ * Na barra de baixo os itens dividem a largura da tela, e a letra dela não segue a do aparelho até o fim: para em 130 %, como nas
+ * barras do sistema, e encolhe até o rótulo mais longo caber inteiro. O conteúdo segue a letra do aparelho.
+ *
  * ```
  * DSNavigationScaffold(items = tabs, selection = tab, onSelectionChange = { tab = it }) {
  *     when (tab) { Tab.Home -> HomeScreen(); Tab.Chat -> ChatScreen() }
@@ -65,6 +78,8 @@ public fun <T> DSNavigationScaffold(
 ) {
     val haptics = rememberDSHaptics()
     val adaptiveType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
+    // O trilho cresce com o rótulo; só a barra divide a largura.
+    val barLabels = if (adaptiveType == NavigationSuiteType.NavigationBar) items.map { it.label } else null
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -77,8 +92,8 @@ public fun <T> DSNavigationScaffold(
                         if (!selected) haptics.light()
                         onSelectionChange(item.key)
                     },
-                    icon = { ItemIcon(item, selected) },
-                    label = { ItemLabel(item) }
+                    icon = { if (barLabels == null) ItemIcon(item, selected) else BarFont { ItemIcon(item, selected) } },
+                    label = { if (barLabels == null) ItemLabel(item) else BarFont { ItemLabel(item, barLabels) } }
                 )
             }
         },
@@ -90,7 +105,7 @@ public fun <T> DSNavigationScaffold(
 
 /**
  * Barra de navegação inferior do Material 3, solta: de três a cinco destinos principais. Normalmente quem a
- * desenha é o [DSNavigationScaffold]; use direto só num layout próprio.
+ * desenha é o [DSNavigationScaffold]; use direto só num layout próprio. A letra é a de lá: para em 130 % e encolhe até caber.
  */
 @Composable
 public fun <T> DSNavigationBar(
@@ -100,6 +115,7 @@ public fun <T> DSNavigationBar(
     modifier: Modifier = Modifier
 ) {
     val haptics = rememberDSHaptics()
+    val labels = items.map { it.label }
 
     NavigationBar(modifier = modifier) {
         items.forEach { item ->
@@ -111,8 +127,8 @@ public fun <T> DSNavigationBar(
                     if (!selected) haptics.light()
                     onSelectionChange(item.key)
                 },
-                icon = { ItemIcon(item, selected) },
-                label = { ItemLabel(item) }
+                icon = { BarFont { ItemIcon(item, selected) } },
+                label = { BarFont { ItemLabel(item, labels) } }
             )
         }
     }
@@ -155,14 +171,20 @@ private fun <T> ItemIcon(item: DSNavigationItem<T>, selected: Boolean) {
     }
 }
 
-/** O rótulo, com o selo da aba no que o TalkBack lê: o Material não lê o ícone de uma aba com rótulo, e o número ficava mudo. */
+/**
+ * O rótulo, com o selo da aba no que o TalkBack lê: o Material não lê o ícone de uma aba com rótulo, e o número ficava mudo.
+ *
+ * @param fitAll os rótulos que dividem a largura com este: todos saem do tamanho em que o mais longo cabe.
+ */
 @Composable
-private fun <T> ItemLabel(item: DSNavigationItem<T>) {
+private fun <T> ItemLabel(item: DSNavigationItem<T>, fitAll: List<String>? = null) {
     val badge = item.spokenBadge()
 
     Text(
         item.label,
         modifier = if (badge == null) Modifier else Modifier.semantics { contentDescription = "${item.label}, $badge" },
+        autoSize = fitAll?.let { OneSizeForAll(it, wanted = LocalTextStyle.current.fontSize) },
+        overflow = TextOverflow.Ellipsis,
         maxLines = 1
     )
 }
@@ -173,6 +195,38 @@ private fun DSNavigationItem<*>.spokenBadge(): String? = when {
     badgeCount > 0 -> badgeText(badgeCount)
     else -> null
 }
+
+/** A letra da barra de baixo: a que valer ali, do aparelho ou a que o app já segurou, até [MaxBarFontScale]. */
+@Composable
+private fun BarFont(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+
+    if (density.fontScale <= MaxBarFontScale) return content()
+
+    CompositionLocalProvider(LocalDensity provides Density(density.density, MaxBarFontScale), content = content)
+}
+
+/**
+ * O maior tamanho em que todos os rótulos da barra cabem inteiros, sem passar do [wanted]. Cada um mede todos, e a barra não fica
+ * com letras de tamanhos diferentes. Abaixo de [MinBarFontScale] não se lê: dali em diante o rótulo que não cabe leva "…".
+ */
+private data class OneSizeForAll(private val labels: List<String>, private val wanted: TextUnit) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        val smallest = minOf(MinBarFontScale, fontScale)
+        var scale = fontScale
+
+        while (scale > smallest && !allFit(wanted * (scale / fontScale), constraints)) scale -= BarFontStep
+
+        return wanted * (maxOf(scale, smallest) / fontScale)
+    }
+
+    private fun TextAutoSizeLayoutScope.allFit(size: TextUnit, constraints: Constraints): Boolean =
+        labels.all { performLayout(constraints, AnnotatedString(it), size).multiParagraph.maxIntrinsicWidth <= constraints.maxWidth }
+}
+
+private const val MaxBarFontScale = 1.3f
+private const val MinBarFontScale = 0.8f
+private const val BarFontStep = 0.05f
 
 private enum class PreviewTab { Home, Messages, Profile }
 

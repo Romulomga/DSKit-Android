@@ -83,6 +83,7 @@ DSNavigationScaffold(items = tabs, selection = tab, onSelectionChange = { tab = 
 ## Acessibilidade
 
 - O ícone de cada aba é decorativo; o TalkBack lê o `label`, sempre visível, e o selo depois dele ("Mensagens, 3 não lidas").
+- Na barra de baixo os itens dividem a largura da tela: a letra para de crescer em 130 % e encolhe, igual em todos, até o rótulo mais longo caber inteiro. O conteúdo e a barra lateral seguem a letra do aparelho. Um app que já segura a letra por fora, pelo `LocalDensity`, fica com o limite dele.
 - Os itens do Material 3 expõem `Role.Tab` e o estado selecionado.
 - O selo usa o [`DSBadgedBox`](DSBadge.md).
 - Tocar a aba já ativa não vibra.

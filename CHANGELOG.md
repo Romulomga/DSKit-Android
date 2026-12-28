@@ -19,6 +19,10 @@ Quatro defeitos que apareciam no leitor de tela ou com a letra grande. Os três 
   ("Mensagens, 3"), ou com as palavras do app, no `badgeDescription` novo do `DSNavigationItem` ("Mensagens, 3 não lidas").
 - `DSScreenColumn`: um campo procurado pela tela (o primeiro erro, depois de um Salvar recusado) parava atrás da barra de cima, ou
   da de baixo, porque a coluna rola por baixo delas. Agora para entre as duas. O layout não muda.
+- `DSNavigationScaffold` e `DSNavigationBar`: com a letra do aparelho a 200 %, os rótulos saíam cortados. A letra da barra de baixo para de
+  crescer em 130 % e encolhe, igual em todos, até o rótulo mais longo caber inteiro; o conteúdo segue a do aparelho. Com a letra
+  normal nada muda, e um app que já a segura por fora, pelo `LocalDensity`, fica com o limite dele e pode tirar o contorno.
+  As capturas da barra a 200 % mudam: grave-as de novo ao subir.
 
 Só do Android: no iOS a barra de abas é a do sistema, que lê o selo e não cresce com a letra, e o conteúdo desconta as barras.
 
