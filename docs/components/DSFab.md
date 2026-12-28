@@ -55,7 +55,7 @@ DSExtendedFab(
 ## Acessibilidade
 
 - `DSFab` exige `contentDescription`, lido pelo TalkBack.
-- No `DSExtendedFab` o ícone é decorativo; o TalkBack lê o `text`.
+- No `DSExtendedFab` o ícone é decorativo; o TalkBack lê o `text`, também com `expanded = false`. Uma descrição dada pelo `modifier` entra no lugar dele, e só ela é lida.
 
 ## Screenshots
 

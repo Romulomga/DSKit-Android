@@ -6,6 +6,18 @@ quebra vem descrita aqui com o código de migração.
 
 ## [Não lançado]
 
+## [0.1.25] - 2026-12-28
+
+Quatro defeitos que apareciam no leitor de tela ou com a letra grande. Os três primeiros chegam sozinhos a quem atualizar.
+
+### Corrigido
+
+- `DSExtendedFab`: o TalkBack dizia só "botão". O Material deixa o texto de fora da leitura e conta com a descrição do ícone, que
+  só existia com o botão recolhido. O nome agora fica no próprio botão. Quem já o dava pelo `modifier`
+  (`Modifier.semantics { contentDescription = … }`) continua com um só, e pode tirar.
+
+Só do Android: no iOS a barra de abas é a do sistema, que lê o selo e não cresce com a letra, e o conteúdo desconta as barras.
+
 ## [0.1.24] - 2026-12-11
 
 ### Adicionado

@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 /**
  * Botão de ação flutuante: a ação principal de uma tela de conteúdo (criar uma publicação, escrever uma
@@ -31,7 +33,7 @@ public fun DSFab(icon: ImageVector, contentDescription: String, onClick: () -> U
 
 /**
  * FAB com texto, para quando o ícone sozinho não diz a ação ("Nova publicação"). Com [expanded] `false`
- * encolhe para só o ícone, o padrão ao rolar a lista para baixo.
+ * encolhe para só o ícone, o padrão ao rolar a lista para baixo. O TalkBack lê o [text] nos dois casos.
  */
 @Composable
 public fun DSExtendedFab(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, expanded: Boolean = true) {
@@ -39,13 +41,14 @@ public fun DSExtendedFab(text: String, icon: ImageVector, onClick: () -> Unit, m
 
     ExtendedFloatingActionButton(
         text = { Text(text) },
-        // Recolhido, o texto sai da tela: o nome passa para o ícone, ou o TalkBack lê só "botão".
-        icon = { Icon(icon, contentDescription = if (expanded) null else text) },
+        icon = { Icon(icon, contentDescription = null) },
         onClick = {
             haptics.light()
             onClick()
         },
-        modifier = modifier,
+        // O Material deixa o texto de fora da leitura e conta com a descrição do ícone: sem nome, o TalkBack diz só "botão".
+        // Aqui, e não no ícone, ele é um só também quando o app já o dá pelo `modifier`.
+        modifier = modifier.semantics { contentDescription = text },
         expanded = expanded
     )
 }
