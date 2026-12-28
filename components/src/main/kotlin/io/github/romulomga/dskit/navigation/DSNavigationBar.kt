@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 /**
  * Um destino da navegação principal do app (uma aba).
@@ -26,6 +28,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * @param label rótulo curto, sempre visível; é o que o TalkBack lê.
  * @param icon ícone da aba; [selectedIcon] troca pela versão preenchida quando a aba está ativa.
  * @param badgeCount número no selo (conversas não lidas); `0` mostra só o ponto, `null` não mostra nada.
+ * @param badgeDescription o que o TalkBack lê do selo, depois do rótulo ("3 conversas não lidas"). Sem ele, lê o número que o
+ * selo mostra, e o ponto fica sem leitura.
  */
 @Immutable
 public data class DSNavigationItem<T>(
@@ -33,7 +37,8 @@ public data class DSNavigationItem<T>(
     val label: String,
     val icon: ImageVector,
     val selectedIcon: ImageVector? = null,
-    val badgeCount: Int? = null
+    val badgeCount: Int? = null,
+    val badgeDescription: String? = null
 )
 
 /**
@@ -73,7 +78,7 @@ public fun <T> DSNavigationScaffold(
                         onSelectionChange(item.key)
                     },
                     icon = { ItemIcon(item, selected) },
-                    label = { Text(item.label, maxLines = 1) }
+                    label = { ItemLabel(item) }
                 )
             }
         },
@@ -107,7 +112,7 @@ public fun <T> DSNavigationBar(
                     onSelectionChange(item.key)
                 },
                 icon = { ItemIcon(item, selected) },
-                label = { Text(item.label, maxLines = 1) }
+                label = { ItemLabel(item) }
             )
         }
     }
@@ -135,7 +140,7 @@ public fun <T> DSNavigationRail(
                     onSelectionChange(item.key)
                 },
                 icon = { ItemIcon(item, selected) },
-                label = { Text(item.label, maxLines = 1) }
+                label = { ItemLabel(item) }
             )
         }
     }
@@ -148,6 +153,25 @@ private fun <T> ItemIcon(item: DSNavigationItem<T>, selected: Boolean) {
     DSBadgedBox(count = item.badgeCount) {
         Icon(icon, contentDescription = null)
     }
+}
+
+/** O rótulo, com o selo da aba no que o TalkBack lê: o Material não lê o ícone de uma aba com rótulo, e o número ficava mudo. */
+@Composable
+private fun <T> ItemLabel(item: DSNavigationItem<T>) {
+    val badge = item.spokenBadge()
+
+    Text(
+        item.label,
+        modifier = if (badge == null) Modifier else Modifier.semantics { contentDescription = "${item.label}, $badge" },
+        maxLines = 1
+    )
+}
+
+private fun DSNavigationItem<*>.spokenBadge(): String? = when {
+    badgeCount == null -> null
+    badgeDescription != null -> badgeDescription
+    badgeCount > 0 -> badgeText(badgeCount)
+    else -> null
 }
 
 private enum class PreviewTab { Home, Messages, Profile }

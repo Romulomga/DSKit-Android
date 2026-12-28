@@ -15,6 +15,8 @@ Quatro defeitos que apareciam no leitor de tela ou com a letra grande. Os três 
 - `DSExtendedFab`: o TalkBack dizia só "botão". O Material deixa o texto de fora da leitura e conta com a descrição do ícone, que
   só existia com o botão recolhido. O nome agora fica no próprio botão. Quem já o dava pelo `modifier`
   (`Modifier.semantics { contentDescription = … }`) continua com um só, e pode tirar.
+- `DSNavigationScaffold`, `DSNavigationBar` e `DSNavigationRail`: o número do selo de uma aba não era lido. Agora vem depois do rótulo
+  ("Mensagens, 3"), ou com as palavras do app, no `badgeDescription` novo do `DSNavigationItem` ("Mensagens, 3 não lidas").
 
 Só do Android: no iOS a barra de abas é a do sistema, que lê o selo e não cresce com a letra, e o conteúdo desconta as barras.
 

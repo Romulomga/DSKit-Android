@@ -22,7 +22,7 @@ enum class Tab { Home, Messages, Profile }
 
 val tabs = listOf(
     DSNavigationItem(Tab.Home, "Início", DSIcons.Home),
-    DSNavigationItem(Tab.Messages, "Mensagens", DSIcons.Inbox, badgeCount = unread),
+    DSNavigationItem(Tab.Messages, "Mensagens", DSIcons.Inbox, badgeCount = unread, badgeDescription = "$unread não lidas"),
     DSNavigationItem(Tab.Profile, "Perfil", DSIcons.Person)
 )
 
@@ -48,6 +48,7 @@ DSNavigationScaffold(items = tabs, selection = tab, onSelectionChange = { tab = 
 | `icon` | `ImageVector` | obrigatório | Ícone da aba. |
 | `selectedIcon` | `ImageVector?` | `null` | Versão preenchida, usada quando a aba está ativa. |
 | `badgeCount` | `Int?` | `null` | Número no selo (conversas não lidas); `0` mostra só o ponto, `null` não mostra nada. |
+| `badgeDescription` | `String?` | `null` | O que o TalkBack lê do selo, depois do rótulo ("3 conversas não lidas"). Sem ele, lê o número que o selo mostra, e o ponto fica sem leitura. |
 
 `DSNavigationScaffold<T>`
 
@@ -81,7 +82,7 @@ DSNavigationScaffold(items = tabs, selection = tab, onSelectionChange = { tab = 
 
 ## Acessibilidade
 
-- O ícone de cada aba é decorativo; o TalkBack lê o `label`, sempre visível.
+- O ícone de cada aba é decorativo; o TalkBack lê o `label`, sempre visível, e o selo depois dele ("Mensagens, 3 não lidas").
 - Os itens do Material 3 expõem `Role.Tab` e o estado selecionado.
 - O selo usa o [`DSBadgedBox`](DSBadge.md).
 - Tocar a aba já ativa não vibra.

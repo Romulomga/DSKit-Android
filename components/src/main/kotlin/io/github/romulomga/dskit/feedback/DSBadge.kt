@@ -54,7 +54,7 @@ public fun DSBadgedBox(
 
 private const val MaxBadge = 99
 
-private fun badgeText(count: Int): String = if (count > MaxBadge) "$MaxBadge+" else count.toString()
+internal fun badgeText(count: Int): String = if (count > MaxBadge) "$MaxBadge+" else count.toString()
 
 @DSPreviews
 @Composable
