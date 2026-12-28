@@ -79,6 +79,7 @@ DSScreen(
 - O título da barra é marcado como `heading()`, para o TalkBack navegar por títulos.
 - A seta de voltar tem a descrição "Voltar" (`dskit_back`).
 - A `DSScreenColumn` aplica `imePadding()`: o campo focado não fica atrás do teclado.
+- O campo que a tela procura (o primeiro erro, depois de um Salvar recusado) para entre a barra de cima e a de baixo: a `DSScreenColumn` rola por baixo delas, e encostado na borda ele ficava escondido.
 
 ## Screenshots
 

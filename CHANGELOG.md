@@ -17,6 +17,8 @@ Quatro defeitos que apareciam no leitor de tela ou com a letra grande. Os três 
   (`Modifier.semantics { contentDescription = … }`) continua com um só, e pode tirar.
 - `DSNavigationScaffold`, `DSNavigationBar` e `DSNavigationRail`: o número do selo de uma aba não era lido. Agora vem depois do rótulo
   ("Mensagens, 3"), ou com as palavras do app, no `badgeDescription` novo do `DSNavigationItem` ("Mensagens, 3 não lidas").
+- `DSScreenColumn`: um campo procurado pela tela (o primeiro erro, depois de um Salvar recusado) parava atrás da barra de cima, ou
+  da de baixo, porque a coluna rola por baixo delas. Agora para entre as duas. O layout não muda.
 
 Só do Android: no iOS a barra de abas é a do sistema, que lê o selo e não cresce com a letra, e o conteúdo desconta as barras.
 

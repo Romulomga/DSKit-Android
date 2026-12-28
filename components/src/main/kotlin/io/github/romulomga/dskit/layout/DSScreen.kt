@@ -1,5 +1,8 @@
 package io.github.romulomga.dskit
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -23,10 +26,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -152,7 +159,8 @@ public object DSScreenDefaults {
 /**
  * O conteúdo de um [DSScreen] que rola como um todo (formulário, detalhe): coluna com as margens de tela,
  * espaço entre os blocos, coluna de leitura em tela larga e folga para o teclado, para o campo focado nunca
- * ficar escondido.
+ * ficar escondido. O campo que a tela procura (o primeiro erro, depois de um Salvar recusado) para entre as barras, e não atrás
+ * de uma: a coluna rola por baixo delas.
  *
  * ```
  * DSScreen(title = "Editar perfil", onBack = ::pop) { padding ->
@@ -160,6 +168,7 @@ public object DSScreenDefaults {
  * }
  * ```
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 public fun DSScreenColumn(
     innerPadding: PaddingValues,
@@ -167,17 +176,41 @@ public fun DSScreenColumn(
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(DSSpacing.lg),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .consumeWindowInsets(innerPadding)
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(DSScreenDefaults.contentPadding(innerPadding))
-            .dsReadableColumn(),
-        verticalArrangement = verticalArrangement,
-        content = content
-    )
+    val density = LocalDensity.current
+    val outer = LocalBringIntoViewSpec.current
+    val betweenBars = remember(innerPadding, density, outer) { BetweenBars(innerPadding, density, outer) }
+
+    CompositionLocalProvider(LocalBringIntoViewSpec provides betweenBars) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(DSScreenDefaults.contentPadding(innerPadding))
+                .dsReadableColumn(),
+            verticalArrangement = verticalArrangement
+        ) {
+            // As barras cobrem esta coluna, e não o que rola dentro dela (uma linha de chips, um texto longo).
+            CompositionLocalProvider(LocalBringIntoViewSpec provides outer) { content() }
+        }
+    }
+}
+
+/**
+ * Quanto rolar para trazer algo à vista, contando só o espaço entre as [bars], com a folga que o primeiro bloco tem da de cima: o
+ * rótulo de um campo focado flutua acima da borda dele. O que cobre a parte de baixo é a barra ou, no lugar dela, o teclado: o
+ * `imePadding` desconta dele a altura da barra. Lidas na hora, porque a barra de cima encolhe ao rolar.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+private class BetweenBars(private val bars: PaddingValues, private val density: Density, private val outer: BringIntoViewSpec) :
+    BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = with(density) {
+        val top = (bars.calculateTopPadding() + DSSpacing.sm).toPx()
+        val bottom = (bars.calculateBottomPadding() + DSSpacing.sm).toPx()
+
+        outer.calculateScrollDistance(offset - top, size, (containerSize - top - bottom).coerceAtLeast(0f))
+    }
 }
 
 @DSPreviews
